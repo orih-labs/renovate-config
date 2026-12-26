@@ -46,10 +46,10 @@
       "allowedVersions": ">=6 <7"
     },
     {
-      "description": "Stay on Node 24.x LTS for Docker images; a newer Node major is a deliberate migration.",
+      "description": "Stay on Node 26.x LTS (Lithium) for Docker images; a newer Node major is a deliberate migration.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["node"],
-      "allowedVersions": "24.x"
+      "allowedVersions": "26.x"
     }
   ]
 }

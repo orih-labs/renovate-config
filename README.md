@@ -12,7 +12,7 @@ Shared [Renovate](https://docs.renovatebot.com/) preset for our repositories.
   - Docker base images
   - NuGet minor and patch
   - Python minor and patch
-- Keeps TypeScript on 6.x (`>=6 <7`) and Node Docker images on 24.x LTS.
+- Keeps TypeScript on 6.x (`>=6 <7`) and Node Docker images on 26.x LTS.
 - Enables OSV vulnerability alerts and creates security PRs immediately with the `security` label.
 
 ## Usage

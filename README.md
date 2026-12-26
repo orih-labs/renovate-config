@@ -5,7 +5,8 @@ Shared [Renovate](https://docs.renovatebot.com/) preset for our repositories.
 ## What it does
 
 - Extends `config:recommended` with the dependency dashboard, the `dependencies` label and a weekly Monday window (`before 6am on monday`).
-- Keeps the existing `^` ranges (`rangeStrategy: replace`) and never automerges.
+- Keeps the existing `^` ranges (`rangeStrategy: replace`).
+- Automerges `minor`, `patch`, `pin`, and `digest` updates via GitHub native auto-merge (`platformAutomerge: true`) once required checks pass; `major` updates always require manual review.
 - Groups routine updates into one PR per ecosystem:
   - npm minor and patch
   - GitHub Actions

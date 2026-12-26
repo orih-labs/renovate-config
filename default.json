@@ -1,0 +1,55 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "schedule": ["before 6am on monday"],
+  "rangeStrategy": "replace",
+  "automerge": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "prCreation": "immediate"
+  },
+  "packageRules": [
+    {
+      "description": "Group npm minor and patch updates into one pull request; majors stay separate.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm minor and patch"
+    },
+    {
+      "description": "Group GitHub Actions updates into one pull request.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "Group Docker base image updates into one pull request.",
+      "matchDatasources": ["docker"],
+      "groupName": "docker base images"
+    },
+    {
+      "description": "Group NuGet minor and patch updates into one pull request; majors stay separate.",
+      "matchManagers": ["nuget"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "nuget minor and patch"
+    },
+    {
+      "description": "Group Python minor and patch updates into one pull request; majors stay separate.",
+      "matchManagers": ["pip_requirements", "pep621", "pipenv", "poetry"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python minor and patch"
+    },
+    {
+      "description": "Stay on TypeScript 6.x: typescript-eslint 8.77 peer range is >=4.8.4 <6.1.0.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": ">=6 <7"
+    },
+    {
+      "description": "Stay on Node 24.x LTS for Docker images; a newer Node major is a deliberate migration.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"],
+      "allowedVersions": "24.x"
+    }
+  ]
+}

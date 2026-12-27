@@ -44,15 +44,13 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           set -euo pipefail
-          allowed=false
-          if pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv'); then
-            read -r head_repo head_ref <<< "$pr"
-            if [[ "$head_repo" == "$REPO" && "$head_ref" != chore/learn-coderabbit-* ]] &&
-               [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
-              allowed=true
-            fi
+          echo "allowed=false" >> "$GITHUB_OUTPUT"
+          read -r head_repo head_ref < <(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv')
+          [[ -n "$head_repo" && -n "$head_ref" ]] || exit 1
+          if [[ "$head_repo" == "$REPO" && "$head_ref" != chore/learn-coderabbit-* ]] &&
+             [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
 
   open-code-review:
     name: OpenCodeReview

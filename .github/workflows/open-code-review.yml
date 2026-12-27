@@ -6,10 +6,6 @@ on:
   issue_comment:
     types: [created]
 
-concurrency:
-  group: open-code-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: true
-
 permissions: {}
 
 jobs:
@@ -46,6 +42,21 @@ jobs:
     name: OpenCodeReview
     needs: guard-issue-comment
     timeout-minutes: 30
+    concurrency:
+      group: >-
+        open-code-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}-${{
+        (
+        (github.event_name == 'issue_comment' && needs.guard-issue-comment.outputs.allowed == 'true') ||
+        (
+        github.event_name == 'pull_request' &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.user.type != 'Bot' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !startsWith(github.event.pull_request.head.ref, 'chore/learn-coderabbit-')
+        )
+        ) && 'eligible' || github.run_id
+        }}
+      cancel-in-progress: true
     if: >-
       always() && (
         (

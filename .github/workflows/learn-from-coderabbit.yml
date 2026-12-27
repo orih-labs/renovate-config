@@ -5,7 +5,14 @@ on:
     types: [submitted]
 
 concurrency:
-  group: learn-from-coderabbit-${{ github.event.pull_request.number }}
+  group: >-
+    learn-from-coderabbit-${{ github.event.pull_request.number }}-${{
+    github.event.review.user.login == 'coderabbitai[bot]' &&
+    (github.event.review.state == 'commented' || github.event.review.state == 'changes_requested') &&
+    github.event.pull_request.head.repo.full_name == github.repository &&
+    !startsWith(github.event.pull_request.head.ref, 'chore/learn-coderabbit-') &&
+    'eligible' || github.run_id
+    }}
   cancel-in-progress: false
 
 permissions: {}

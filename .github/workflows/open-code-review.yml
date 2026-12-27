@@ -7,30 +7,57 @@ on:
     types: [created]
 
 concurrency:
-  group: open-code-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: open-code-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: true
 
 permissions: {}
 
 jobs:
+  guard-issue-comment:
+    name: Check /ocr command
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      allowed: ${{ steps.check.outputs.allowed }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+          read -r head_repo head_ref < <(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv')
+          allowed=false
+          if [[ "$head_repo" == "${{ github.repository }}" && "$head_ref" != chore/learn-coderabbit-* ]] &&
+             [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
+            allowed=true
+          fi
+          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
+
   open-code-review:
     name: OpenCodeReview
+    needs: guard-issue-comment
+    timeout-minutes: 30
     if: >-
-      (
-        github.event_name == 'pull_request' &&
-        !github.event.pull_request.draft &&
-        github.event.pull_request.user.type != 'Bot' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        !startsWith(github.event.pull_request.head.ref, 'chore/learn-coderabbit-')
-      ) ||
-      (
-        github.event_name == 'issue_comment' &&
-        github.event.issue.pull_request != null &&
-        github.event.comment.user.type != 'Bot' &&
-        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+      always() && (
         (
-          startsWith(github.event.comment.body, '/ocr') ||
-          startsWith(github.event.comment.body, '/review')
+          github.event_name == 'pull_request' &&
+          !github.event.pull_request.draft &&
+          github.event.pull_request.user.type != 'Bot' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          !startsWith(github.event.pull_request.head.ref, 'chore/learn-coderabbit-')
+        ) ||
+        (
+          github.event_name == 'issue_comment' &&
+          needs.guard-issue-comment.outputs.allowed == 'true'
         )
       )
     permissions:
@@ -38,8 +65,8 @@ jobs:
       issues: write
       pull-requests: write
       id-token: write
-    # Replace @main with a full 40-char commit SHA if the target repo enables sha_pinning_required.
-    uses: orih-labs/workflows/.github/workflows/open-code-review.yml@a04f0aa52158e8cdfe5060658950f6821e47d3a8 # main
+    # Pinned to a full 40-char commit SHA; do not replace with a mutable tag.
+    uses: orih-labs/workflows/.github/workflows/open-code-review.yml@a04f0aa52158e8cdfe5060658950f6821e47d3a8
     # Optional overrides:
     # with:
     #   llm_model: "deepseek-v4.1-flash"

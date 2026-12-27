@@ -6,7 +6,7 @@ on:
 
 concurrency:
   group: learn-from-coderabbit-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions: {}
 
@@ -23,8 +23,8 @@ jobs:
       issues: write
       pull-requests: write
       id-token: write
-    # Replace @main with a full 40-char commit SHA if the target repo enables sha_pinning_required.
-    uses: orih-labs/workflows/.github/workflows/learn-from-coderabbit.yml@a04f0aa52158e8cdfe5060658950f6821e47d3a8 # main
+    # Pinned to a full 40-char commit SHA; do not replace with a mutable tag.
+    uses: orih-labs/workflows/.github/workflows/learn-from-coderabbit.yml@a04f0aa52158e8cdfe5060658950f6821e47d3a8
     secrets:
       APP_ID: ${{ secrets.APP_ID }}
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}

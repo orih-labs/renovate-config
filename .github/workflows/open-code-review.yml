@@ -7,6 +7,7 @@ on:
     types: [created]
 
 concurrency:
+  # Only eligible pull_request runs share the PR group; all other events/runs get a unique run_id group so a rejected trigger cannot cancel an active review.
   group: >-
     open-code-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}-${{
     github.event_name == 'pull_request' &&
@@ -38,15 +39,18 @@ jobs:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           set -euo pipefail
-          read -r head_repo head_ref < <(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv')
           allowed=false
-          if [[ "$head_repo" == "${{ github.repository }}" && "$head_ref" != chore/learn-coderabbit-* ]] &&
-             [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
-            allowed=true
+          if pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv'); then
+            read -r head_repo head_ref <<< "$pr"
+            if [[ "$head_repo" == "$REPO" && "$head_ref" != chore/learn-coderabbit-* ]] &&
+               [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
+              allowed=true
+            fi
           fi
           echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
 
@@ -64,6 +68,10 @@ jobs:
         ) ||
         (
           github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request != null &&
+          github.event.comment.user.type != 'Bot' &&
+          contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+          needs.guard-issue-comment.result == 'success' &&
           needs.guard-issue-comment.outputs.allowed == 'true'
         )
       )

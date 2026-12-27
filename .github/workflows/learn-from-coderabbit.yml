@@ -5,6 +5,7 @@ on:
     types: [submitted]
 
 concurrency:
+  # Mirror the job `if`: ineligible reviews get a unique run_id group so they never replace/cancel an eligible run queued for this PR.
   group: >-
     learn-from-coderabbit-${{ github.event.pull_request.number }}-${{
     github.event.review.user.login == 'coderabbitai[bot]' &&

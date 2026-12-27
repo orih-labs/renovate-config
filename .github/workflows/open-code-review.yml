@@ -46,12 +46,12 @@ jobs:
         run: |
           set -euo pipefail
           echo "allowed=false" >> "$GITHUB_OUTPUT"
-          if ! pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv'); then
+          pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv') || {
             echo "::error::Failed to fetch PR #$PR_NUMBER from $REPO"
             exit 1
-          fi
+          }
           read -r head_repo head_ref <<< "$pr"
-          [[ -n "$head_repo" && -n "$head_ref" ]] || exit 1
+          [[ -n "$head_repo" && -n "$head_ref" ]] || exit 0
           if [[ "$head_repo" == "$REPO" && "$head_ref" != chore/learn-coderabbit-* ]] &&
              [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
             echo "allowed=true" >> "$GITHUB_OUTPUT"

@@ -63,8 +63,9 @@
       "allowedVersions": "10.x"
     },
     {
-      "description": "Stay on .NET 10.x LTS SDK in global.json; a newer .NET major is a deliberate migration.",
-      "matchDatasources": ["dotnet-sdk"],
+      "description": "Stay on .NET 10.x LTS SDK (global.json and actions/setup-dotnet); a newer .NET major is a deliberate migration.",
+      "matchDatasources": ["dotnet-version"],
+      "matchPackageNames": ["dotnet-sdk"],
       "allowedVersions": "10.x"
     },
     {

@@ -60,6 +60,7 @@ jobs:
   open-code-review:
     name: OpenCodeReview
     needs: guard-issue-comment
+    # Keep in sync with the guard-issue-comment job if: above.
     if: >-
       always() && (
         (
@@ -71,7 +72,6 @@ jobs:
         ) ||
         (
           github.event_name == 'issue_comment' &&
-          # Keep in sync with the guard-issue-comment job if: above.
           github.event.issue.pull_request != null &&
           github.event.comment.user.type != 'Bot' &&
           contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&

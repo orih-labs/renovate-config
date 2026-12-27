@@ -24,6 +24,7 @@ permissions: {}
 jobs:
   guard-issue-comment:
     name: Check /ocr command
+    # Keep in sync with the open-code-review job if: below.
     if: >-
       github.event_name == 'issue_comment' &&
       github.event.issue.pull_request != null &&
@@ -45,7 +46,11 @@ jobs:
         run: |
           set -euo pipefail
           echo "allowed=false" >> "$GITHUB_OUTPUT"
-          read -r head_repo head_ref < <(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv')
+          if ! pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.head.repo.full_name, .head.ref] | @tsv'); then
+            echo "::error::Failed to fetch PR #$PR_NUMBER from $REPO"
+            exit 1
+          fi
+          read -r head_repo head_ref <<< "$pr"
           [[ -n "$head_repo" && -n "$head_ref" ]] || exit 1
           if [[ "$head_repo" == "$REPO" && "$head_ref" != chore/learn-coderabbit-* ]] &&
              [[ "$COMMENT_BODY" =~ ^[[:space:]]*/(ocr|review)([[:space:]]|$) ]]; then
@@ -66,6 +71,7 @@ jobs:
         ) ||
         (
           github.event_name == 'issue_comment' &&
+          # Keep in sync with the guard-issue-comment job if: above.
           github.event.issue.pull_request != null &&
           github.event.comment.user.type != 'Bot' &&
           contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&

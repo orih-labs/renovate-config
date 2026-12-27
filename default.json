@@ -91,7 +91,7 @@
       "schedule": ["at any time"],
       "minimumReleaseAge": null,
       "automerge": true,
-      "platformAutomerge": true
+      "platformAutomerge": false
     }
   ]
 }

@@ -82,6 +82,17 @@
         "Npgsql.EntityFrameworkCore.PostgreSQL"
       ],
       "allowedVersions": "10.x"
+    },
+    {
+      "description": "Always keep orih-labs/workflows reusable workflow SHA pins up to date immediately and automerge once CI passes.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["workflow"],
+      "matchPackageNames": ["orih-labs/workflows", "orih-labs/workflows/**"],
+      "groupName": "orih-labs workflows",
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null,
+      "automerge": true,
+      "platformAutomerge": false
     }
   ]
 }

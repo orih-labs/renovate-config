@@ -53,7 +53,6 @@ jobs:
   open-code-review:
     name: OpenCodeReview
     needs: guard-issue-comment
-    timeout-minutes: 30
     if: >-
       always() && (
         (
